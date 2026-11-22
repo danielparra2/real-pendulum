@@ -66,6 +66,11 @@ def period(E: float) -> float:
     return 2.0 * np.sqrt(k2) * ellipk(k2)
 
 
+def period_from_amplitude(theta0):
+    """Exact libration period for amplitude theta0 (radians): T = 4 K(sin^2(theta0/2))."""
+    return 4.0 * ellipk(np.sin(theta0 / 2.0) ** 2)
+
+
 def simulate(theta0: float, p0: float, frames: int, substeps: int = 20):
     """Integrate exactly one period; return `frames` samples plus diagnostics."""
     E = energy(theta0, p0)
@@ -87,6 +92,14 @@ def run_checks() -> None:
     # Small-angle limit: T -> 2 pi
     print(f"  small-angle limit: T(theta0 = 0.01) = {period(energy(0.01, 0.0)):.6f}"
           f"  vs  2 pi = {2 * np.pi:.6f}")
+
+    print()
+    print("Period vs amplitude (m = L = g = 1, T_SHO = 2 pi)")
+    print(f"  {'theta0':>7}  {'T_SHO':>7}  {'T_exact':>8}  {'error':>7}")
+    for deg in (10, 45, 90, 150, 170):
+        T = period_from_amplitude(np.radians(deg))
+        err = 100.0 * (T / (2 * np.pi) - 1.0)
+        print(f"  {deg:5d} deg  {2 * np.pi:7.4f}  {T:8.4f}  {err:+6.1f}%")
 
 
 # --------------------------------------------------------------------------
@@ -172,6 +185,35 @@ def phase_portrait_png(path: Path) -> None:
     plt.close(fig)
 
 
+def period_vs_amplitude(path: Path) -> None:
+    th0 = np.linspace(1e-3, np.radians(179.8), 900)
+    ratio = period_from_amplitude(th0) / (2 * np.pi)
+
+    fig, ax = plt.subplots(figsize=(10, 6.2), dpi=160)
+    glow(ax, np.degrees(th0), ratio, CYAN, lw=2.6)
+    ax.axvline(180, color=YELLOW, ls="--", lw=1.4, alpha=0.85)
+    ax.axhline(1, color=DIM, ls=":", lw=1.0)
+
+    marks = np.radians([10, 45, 90, 150, 170])
+    ax.plot(np.degrees(marks), period_from_amplitude(marks) / (2 * np.pi),
+            "o", color=MAGENTA, ms=6, mec="white", mew=1.0, zorder=5)
+
+    box = dict(boxstyle="round,pad=0.3", fc=BG, ec="none", alpha=0.85)
+    ax.text(0.97, 0.72, r"$\theta_0 \to 180^\circ$" + "\n" + r"$T \to \infty$",
+            transform=ax.transAxes, color=YELLOW, ha="right", va="center", bbox=box)
+    ax.text(0.03, 0.93, r"$T_0 = 2\pi$", transform=ax.transAxes, color=TEXT,
+            ha="left", va="center", alpha=0.8)
+
+    ax.set_xlim(0, 185)
+    ax.set_xlabel(r"amplitude  $\theta_0$  [deg]")
+    ax.set_ylabel(r"$T(\theta_0) \,/\, T_0$")
+    ax.grid(color=DIM, lw=0.4, alpha=0.5)
+    ax.set_title("The period grows with amplitude", pad=12, fontsize=15)
+    fig.tight_layout()
+    fig.savefig(path)
+    plt.close(fig)
+
+
 def fading_segments(x, y, color, max_jump=None):
     """Segments + RGBA colours for a trail that fades towards its tail (index 0 = head)."""
     pts = np.column_stack([x, y])
@@ -245,6 +287,8 @@ def main() -> None:
     FIG_DIR.mkdir(exist_ok=True)
     phase_portrait_png(FIG_DIR / "phase_portrait.png")
     print("wrote figures/phase_portrait.png")
+    period_vs_amplitude(FIG_DIR / "period_vs_amplitude.png")
+    print("wrote figures/period_vs_amplitude.png")
     animate(FIG_DIR / "libration.gif", *LIBRATION, "Libration (swinging)", CYAN)
     print("wrote figures/libration.gif")
     animate(FIG_DIR / "rotation.gif", *ROTATION, "Rotation (over the top)", MAGENTA)
