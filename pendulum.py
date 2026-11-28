@@ -133,7 +133,7 @@ def wrap(theta):
     return (np.asarray(theta) + np.pi) % (2 * np.pi) - np.pi
 
 
-def phase_background(ax, p_max: float = 3.0):
+def phase_background(ax, p_max: float = 2.8):
     """Level curves of H, with the separatrix highlighted."""
     th = np.linspace(-np.pi, np.pi, 600)
     pp = np.linspace(-p_max, p_max, 600)
@@ -172,15 +172,15 @@ def orbit_curve(E: float):
 # --------------------------------------------------------------------------
 def phase_portrait_png(path: Path) -> None:
     fig, ax = plt.subplots(figsize=(10, 6.2), dpi=160)
-    phase_background(ax)
-    glow(ax, *orbit_curve(energy(*LIBRATION)), CYAN, lw=2.2)
-    glow(ax, *orbit_curve(energy(*ROTATION)), MAGENTA, lw=2.2)
+    phase_background(ax, p_max=2.8)
+    glow(ax, *orbit_curve(energy(*LIBRATION)), CYAN, lw=2.6)
+    glow(ax, *orbit_curve(energy(*ROTATION)), MAGENTA, lw=2.6)
     box = dict(boxstyle="round,pad=0.25", fc=BG, ec="none", alpha=0.85)
     ax.text(0, 0.45, "libration\n$E < 1$", color=CYAN, ha="center", va="center", bbox=box)
     ax.text(0, 2.62, "rotation   $E > 1$", color=MAGENTA, ha="center", va="center", bbox=box)
     ax.text(-2.25, -1.22, "separatrix   $E = 1$", color=YELLOW, ha="center", va="center",
             rotation=-25, bbox=box)
-    ax.set_title("Phase portrait of the simple pendulum", pad=12, fontsize=15)
+    ax.set_title("Where the small-angle picture breaks", pad=12, fontsize=15)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -209,7 +209,7 @@ def period_vs_amplitude(path: Path) -> None:
     ax.set_xlabel(r"amplitude  $\theta_0$  [deg]")
     ax.set_ylabel(r"$T(\theta_0) \,/\, T_0$")
     ax.grid(color=DIM, lw=0.4, alpha=0.5)
-    ax.set_title("The period grows with amplitude", pad=12, fontsize=15)
+    ax.set_title("Same pendulum, longer period", pad=12, fontsize=15)
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
